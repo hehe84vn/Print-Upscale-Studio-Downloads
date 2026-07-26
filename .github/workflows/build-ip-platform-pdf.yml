@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'published/**'
   pull_request:
     branches:
       - main
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -34,3 +39,18 @@ jobs:
           path: output/Nen_tang_quan_tri_tai_san_tri_tue_cap_tinh.pdf
           if-no-files-found: error
           retention-days: 1
+
+      - name: Publish PDF to repository
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p published
+          cp output/Nen_tang_quan_tri_tai_san_tri_tue_cap_tinh.pdf published/Nen_tang_quan_tri_tai_san_tri_tue_cap_tinh.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add published/Nen_tang_quan_tri_tai_san_tri_tue_cap_tinh.pdf
+          if git diff --cached --quiet; then
+            echo "No PDF changes to publish"
+          else
+            git commit -m "Publish IP platform PDF [skip ci]"
+            git push
+          fi
