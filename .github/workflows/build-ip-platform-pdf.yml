@@ -1,0 +1,33 @@
+name: Build IP Platform PDF
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install reportlab
+
+      - name: Build PDF
+        run: python tools/build_ip_platform_pdf.py
+
+      - name: Upload PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nen_tang_quan_tri_tai_san_tri_tue_cap_tinh
+          path: output/Nen_tang_quan_tri_tai_san_tri_tue_cap_tinh.pdf
+          if-no-files-found: error
+          retention-days: 1
